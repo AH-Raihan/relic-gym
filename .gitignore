@@ -1,0 +1,31 @@
+# Ignore all video files (too large for GitHub; load directly from device folder or cloud)
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.avi
+*.AVI
+*.mkv
+*.MKV
+*.webm
+*.WEBM
+*.m4v
+
+# Keep GIFs and images uploaded to GitHub
+!*.gif
+!*.GIF
+!*.png
+!*.jpg
+!*.jpeg
+!*.svg
+!*.webp
+
+# OS, Office & temporary files
+~$*.xlsx
+~$*.docx
+Thumbs.db
+.DS_Store
+desktop.ini
+node_modules/
+.vscode/
+.idea/

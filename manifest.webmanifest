@@ -1,0 +1,19 @@
+{
+  "name": "RelicGym Trainer — by relicsoftware.com",
+  "short_name": "RelicGym",
+  "description": "RelicGym Trainer — ৮-সপ্তাহের ওয়ার্কআউট ট্র্যাকার ও বডি পার্ট ভিডিও লাইব্রেরি (by relicsoftware.com)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090B10",
+  "theme_color": "#090B10",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

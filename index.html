@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0" />
+  <meta name="theme-color" content="#090B10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>RelicGym Trainer · by relicsoftware.com</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Universal App Password Gate -->
+  <div class="lock-overlay hidden" id="appLockOverlay" role="dialog" aria-modal="true" aria-label="পাসওয়ার্ড লক">
+    <div class="lock-card">
+      <div class="brand-badge" style="width:52px;height:52px;font-size:20px;margin:0 auto 12px">RG</div>
+      <h2 class="lock-title">Relic<span>Gym</span> Trainer</h2>
+      <p class="lock-sub">by relicsoftware.com · প্রবেশ করতে পাসওয়ার্ড দিন</p>
+      <form id="appLockForm" class="lock-form">
+        <div class="lock-input-wrap">
+          <input type="password" id="appLockInput" placeholder="পাসওয়ার্ড লিখুন..." autocomplete="current-password" required />
+          <button type="button" class="lock-eye-btn" id="toggleLockEyeBtn" aria-label="পাসওয়ার্ড দেখুন"><i class="fa-regular fa-eye"></i></button>
+        </div>
+        <label class="lock-remember">
+          <input type="checkbox" id="appLockRemember" checked />
+          <span>এই ব্রাউজারে আনলক মনে রাখুন</span>
+        </label>
+        <p class="lock-error hidden" id="appLockError">ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।</p>
+        <button type="submit" class="btn primary full"><i class="fa-solid fa-unlock"></i> আনলক করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Sticky App Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-badge">RG</div>
+        <div>
+          <div class="brand-title">Relic<span>Gym</span> Trainer</div>
+          <div class="brand-sub" id="headerPhaseSub">সপ্তাহ ১ · ফেজ ১ · relicsoftware.com</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="openQuickTimerBtn" title="রেস্ট টাইমার" aria-label="রেস্ট টাইমার">
+          <i class="fa-regular fa-clock"></i>
+        </button>
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="থিম পরিবর্তন" aria-label="থিম পরিবর্তন">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button type="button" class="icon-btn" id="lockAppBtn" title="অ্যাপ লক করুন" aria-label="অ্যাপ লক করুন">
+          <i class="fa-solid fa-lock"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1-Tap Remembered Device Folder Reconnect Bar -->
+    <div class="folder-reconnect-bar hidden" id="globalFolderReconnectBar">
+      <span><i class="fa-solid fa-folder-open"></i> আপনার ভিডিও ফোল্ডার মনে রাখা আছে — ১ ট্যাপে চালু করুন</span>
+      <button type="button" class="mini-btn active" id="globalReconnectBtn">সংযোগ করুন</button>
+    </div>
+
+    <!-- Floating Live Rest Timer Bar -->
+    <div class="rest-timer-bar hidden" id="restTimerBar">
+      <div class="rest-timer-info">
+        <span class="rest-dot"></span>
+        <div>
+          <div class="rest-label" id="restTimerLabel">বিশ্রাম চলছে</div>
+          <div class="rest-countdown" id="restTimerDisplay">০১:০০</div>
+        </div>
+      </div>
+      <div class="rest-timer-controls">
+        <button type="button" class="mini-btn" id="timerAdd15Btn">+১৫ সেঃ</button>
+        <button type="button" class="mini-btn" id="timerToggleBtn">থামান</button>
+        <button type="button" class="mini-btn danger" id="timerStopBtn">বন্ধ</button>
+      </div>
+    </div>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content" id="mainContent">
+      <!-- TAB 1: DASHBOARD -->
+      <section class="tab-view active" id="tab-dashboard" aria-label="ড্যাশবোর্ড">
+        <div class="hero-card">
+          <div class="hero-top">
+            <span class="pill lime" id="dashTodayBadge">আজকের রুটিন</span>
+            <span class="pill dark" id="dashPhaseBadge">P1 · ভিত্তি</span>
+          </div>
+          <h1 class="hero-title" id="dashTodayTitle">শনিবার · ব্যাক (Back)</h1>
+          <p class="hero-desc" id="dashTodayDesc">৬টি এক্সারসাইজ · সপ্তাহ ১ · RPE ৬–৭</p>
+          <div class="hero-actions two-col">
+            <button type="button" class="btn primary" id="dashStartWorkoutBtn">আজকের ওয়ার্কআউট <i class="fa-solid fa-arrow-right"></i></button>
+            <button type="button" class="btn secondary" id="dashGoMealsBtn"><i class="fa-solid fa-utensils"></i> আজকের মিল (<span id="dashMealCountPill">০/৭</span>)</button>
+          </div>
+        </div>
+
+        <!-- Program Start Date & Week Selector -->
+        <div class="card compact-row">
+          <div class="field-inline">
+            <label for="programStartDate">প্রোগ্রাম শুরুর তারিখ</label>
+            <input type="date" id="programStartDate" class="input-sm" />
+          </div>
+          <div class="field-inline">
+            <label for="dashWeekOverride">সপ্তাহ নির্বাচন</label>
+            <select id="dashWeekOverride" class="input-sm">
+              <option value="auto">স্বয়ংক্রিয় (তারিখ অনুযায়ী)</option>
+              <option value="1">সপ্তাহ ১ (P1)</option>
+              <option value="2">সপ্তাহ ২ (P1)</option>
+              <option value="3">সপ্তাহ ৩ (P2)</option>
+              <option value="4">সপ্তাহ ৪ (P2)</option>
+              <option value="5">সপ্তাহ ৫ (P3)</option>
+              <option value="6">সপ্তাহ ৬ (P3)</option>
+              <option value="7">সপ্তাহ ৭ (P4)</option>
+              <option value="8">সপ্তাহ ৮ (P4 রিটেস্ট)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 6 KPI Grid -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">বর্তমান সপ্তাহ</span>
+            <strong class="kpi-value accent" id="kpiCurrentWeek">সপ্তাহ ১</strong>
+            <span class="kpi-sub">৮ সপ্তাহের মধ্যে</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">সম্পন্ন সেট/লগ</span>
+            <strong class="kpi-value" id="kpiTotalCompleted">০</strong>
+            <span class="kpi-sub">মোট লগ</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">দৈনিক ক্যালোরি লক্ষ্য</span>
+            <strong class="kpi-value lime-text" id="kpiTargetKcal">২,৯৫০</strong>
+            <span class="kpi-sub" id="kpiTargetProtein">প্রোটিন: ২৩৫ গ্রাম</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">শুরুর ওজন</span>
+            <strong class="kpi-value" id="kpiStartWeight">-</strong>
+            <span class="kpi-sub">প্রথম এন্ট্রি</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">বর্তমান ওজন</span>
+            <strong class="kpi-value" id="kpiCurrentWeight">-</strong>
+            <span class="kpi-sub">সর্বশেষ এন্ট্রি</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">পরিবর্তন</span>
+            <strong class="kpi-value" id="kpiWeightChange">-</strong>
+            <span class="kpi-sub">শুরু থেকে</span>
+          </div>
+        </div>
+
+        <!-- Weekly Consistency Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">সাপ্তাহিক ধারাবাহিকতা</h2>
+              <p class="card-sub">সপ্তাহ ১–৮ পর্যন্ত সম্পন্ন ওয়ার্কআউট লগ</p>
+            </div>
+          </div>
+          <div class="bar-chart" id="weeklyConsistencyChart"></div>
+        </div>
+
+        <!-- Week 1 vs Week 8 Retest Benchmarks -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">সপ্তাহ ১ বনাম সপ্তাহ ৮ রিটেস্ট</h2>
+              <p class="card-sub">বেসলাইন ও Week 8 রিটেস্ট বসিয়ে উন্নতি দেখুন</p>
+            </div>
+          </div>
+          <div class="retest-list" id="retestBenchmarksList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BODY-PART ORGANIZED WORKOUTS -->
+      <section class="tab-view" id="tab-workout" aria-label="ওয়ার্কআউট">
+        <div class="card">
+          <div class="card-header compact-head">
+            <div>
+              <h2 class="card-title">সাপ্তাহিক বডি-পার্ট রুটিন</h2>
+              <p class="card-sub">প্রতিটি দিন ও এক্সারসাইজ কাস্টমাইজযোগ্য</p>
+            </div>
+            <button type="button" class="mini-btn" id="openSplitEditorBtn"><i class="fa-solid fa-pen"></i> রুটিন বদলান</button>
+          </div>
+          <div class="chip-scroll" id="weeklySplitStrip"></div>
+          <div class="chip-scroll" id="bodyPartWorkoutTabs"></div>
+          <div class="workout-meta-row" style="margin-top:8px">
+            <select id="workoutWeekSelect" class="input-sm" aria-label="সপ্তাহ নির্বাচন"></select>
+            <button type="button" class="btn secondary" id="addExerciseToPartBtn" style="min-height:38px;padding:7px 10px;font-size:12.5px;"><i class="fa-solid fa-plus"></i> এক্সারসাইজ যোগ</button>
+          </div>
+          <div class="phase-banner" id="workoutPhaseBanner" style="margin-top:8px"></div>
+        </div>
+
+        <!-- 5-Minute Warm-Up -->
+        <details class="card accordion">
+          <summary class="accordion-sum">
+            <span><i class="fa-solid fa-fire-flame-curved"></i> ৫-মিনিটের ওয়ার্ম-আপ</span>
+            <span class="pill dark" id="warmupProgressPill">০/৫</span>
+          </summary>
+          <div class="accordion-body">
+            <p class="hint-text">প্রতিটি ভারী সেশনের আগে জয়েন্ট ও মাসল গরম করে নিন।</p>
+            <div id="warmupChecklist" class="checklist"></div>
+          </div>
+        </details>
+
+        <!-- Exercises for Selected Body Part -->
+        <div id="workoutExercisesList" class="exercise-stack"></div>
+
+        <!-- Cool-Down -->
+        <details class="card accordion">
+          <summary class="accordion-sum">
+            <span><i class="fa-solid fa-spa"></i> কুল-ডাউন ও স্ট্রেচ (৩–৪ মিনিট)</span>
+            <span class="pill dark" id="cooldownProgressPill">০/৫</span>
+          </summary>
+          <div class="accordion-body">
+            <div id="cooldownChecklist" class="checklist"></div>
+          </div>
+        </details>
+
+        <!-- Workout Log History -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">ওয়ার্কআউট লগ হিস্ট্রি</h2>
+              <p class="card-sub">আপনার সব লগ করা সেশন</p>
+            </div>
+            <button type="button" class="mini-btn" id="openManualLogBtn"><i class="fa-solid fa-plus"></i> নতুন লগ</button>
+          </div>
+          <div class="filter-row">
+            <select id="logFilterWeek" class="input-sm">
+              <option value="ALL">সব সপ্তাহ</option>
+            </select>
+            <select id="logFilterDay" class="input-sm">
+              <option value="ALL">সব বডি পার্ট</option>
+              <option value="Back">ব্যাক (Back)</option>
+              <option value="Legs">লেগস (Legs)</option>
+              <option value="Chest">চেস্ট (Chest)</option>
+              <option value="Arms">আর্মস (Arms)</option>
+              <option value="Shoulders">শোল্ডার (Shoulders)</option>
+              <option value="Abs">অ্যাবস (Abs)</option>
+            </select>
+            <button type="button" class="mini-btn danger hidden" id="clearSampleLogsBtn">নমুনা মুছুন</button>
+          </div>
+          <div id="workoutLogList" class="log-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MEAL ROUTINE & AUTO-GENERATOR -->
+      <section class="tab-view" id="tab-meals" aria-label="ডায়েট ও মিল">
+        <details class="card accordion" open>
+          <summary class="accordion-sum">
+            <span><i class="fa-solid fa-bolt"></i> বডি প্রোফাইল ও অটো-জেনারেটর</span>
+            <span class="pill lime" id="profileTargetPill">২৯৫০ kcal</span>
+          </summary>
+          <div class="accordion-body">
+            <p class="hint-text">আপনার ওজন, উচ্চতা, বয়স ও লক্ষ্য অনুযায়ী ক্যালোরি, প্রোটিন এবং ৭ বেলার খাবারের পরিমাণ অটো-স্কেল হবে।</p>
+            <form id="profileGeneratorForm" class="form-grid">
+              <div class="form-field">
+                <label for="profWeight">ওজন (কেজি)</label>
+                <input type="number" step="0.5" min="30" max="220" id="profWeight" required />
+              </div>
+              <div class="form-field">
+                <label for="profHeight">উচ্চতা (সেমি)</label>
+                <input type="number" min="120" max="230" id="profHeight" required />
+              </div>
+              <div class="form-field">
+                <label for="profAge">বয়স (বছর)</label>
+                <input type="number" min="14" max="80" id="profAge" required />
+              </div>
+              <div class="form-field">
+                <label for="profGender">লিঙ্গ</label>
+                <select id="profGender">
+                  <option value="male">পুরুষ</option>
+                  <option value="female">নারী</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="profActivity">অ্যাক্টিভিটি লেভেল</label>
+                <select id="profActivity">
+                  <option value="1.375">হালকা (১–৩ দিন জিম)</option>
+                  <option value="1.55">মাঝারি (৪–৫ দিন জিম)</option>
+                  <option value="1.725">বেশি (৬ দিন ভারী জিম)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="profGoal">আপনার লক্ষ্য</label>
+                <select id="profGoal">
+                  <option value="bulk">মাসল গেইন / বাল্কিং (+৩০০ kcal)</option>
+                  <option value="maintain">মেইনটেইন / রিকম্প (TDEE)</option>
+                  <option value="cut">ফ্যাট লস / কাটিং (-৪৫০ kcal)</option>
+                </select>
+              </div>
+              <div class="full-span modal-btn-row">
+                <button type="submit" class="btn primary"><i class="fa-solid fa-wand-magic-sparkles"></i> অটো-জেনারেট করুন</button>
+                <button type="button" class="btn secondary" id="resetMealsDefaultBtn"><i class="fa-solid fa-rotate-left"></i> ট্রেইনার অরিজিনাল</button>
+              </div>
+            </form>
+            <div class="macro-summary-strip" id="macroSummaryStrip"></div>
+          </div>
+        </details>
+
+        <div class="card">
+          <div class="card-header compact-head">
+            <div>
+              <h2 class="card-title">আজকের ৭-মিল ট্র্যাকার</h2>
+              <p class="card-sub" id="todayMealStatsSub">সম্পন্ন: ০/৭ আইটেম · ০ kcal</p>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="mini-btn" id="addExtraFoodBtn"><i class="fa-solid fa-bowl-rice"></i> বাইরের খাবার</button>
+              <button type="button" class="mini-btn" id="addCustomMealBtn"><i class="fa-solid fa-plus"></i> নতুন মিল</button>
+            </div>
+          </div>
+          <div class="meal-progress-track">
+            <div class="meal-progress-fill" id="todayMealProgressBar" style="width:0%"></div>
+          </div>
+          <div class="macro-summary-strip" id="todayMealMacroStrip"></div>
+        </div>
+
+        <div id="mealsContainer" class="exercise-stack"></div>
+      </section>
+
+      <!-- TAB 4: BODY PART VIDEO / GIF REELS LIBRARY -->
+      <section class="tab-view" id="tab-videos" aria-label="ভিডিও লাইব্রেরি">
+        <div class="card video-toolbar-card">
+          <div class="card-header compact-head">
+            <div>
+              <h2 class="card-title">বডি পার্ট ভিডিও লাইব্রেরি</h2>
+              <p class="card-sub" id="mediaLibraryCountSub">১,৫৮০টি এক্সারসাইজ ভিডিও ও GIF</p>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="mini-btn" id="pickLocalFolderBtn" title="ক্লাউড/GitHub-এ হোস্ট করলে ডিভাইসের ফোল্ডার থেকে ভিডিও লোড করুন"><i class="fa-solid fa-folder-open"></i> ডিভাইস ফোল্ডার</button>
+              <button type="button" class="mini-btn hidden" id="exportRenameScriptBtn"><i class="fa-solid fa-file-arrow-down"></i> রিনেম</button>
+            </div>
+          </div>
+          <input type="file" id="localFolderInput" webkitdirectory directory multiple hidden />
+          <div class="cloud-source-banner hidden" id="localFolderStatusBanner"></div>
+
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="search" id="mediaSearchInput" placeholder="নাম দিয়ে খুঁজুন (যেমন: Squat, Curl, Chest...)" />
+          </div>
+
+          <div class="chip-scroll" id="bodyPartChips"></div>
+
+          <div class="filter-row wrap">
+            <div class="segmented small">
+              <button type="button" class="seg-btn active" data-mtype="ALL">সব</button>
+              <button type="button" class="seg-btn" data-mtype="video">রিলস (MP4)</button>
+              <button type="button" class="seg-btn" data-mtype="gif">GIF</button>
+            </div>
+            <button type="button" class="chip-toggle" id="filterFavoritesBtn"><i class="fa-solid fa-bookmark"></i> সংরক্ষিত (<span id="savedCountBadge">০</span>)</button>
+            <button type="button" class="chip-toggle" id="filterUnrenamedBtn"><i class="fa-solid fa-pen"></i> নাম বাকি</button>
+          </div>
+        </div>
+
+        <div class="media-grid" id="mediaGrid"></div>
+
+        <div class="load-more-wrap hidden" id="mediaLoadMoreWrap">
+          <button type="button" class="btn secondary full" id="mediaLoadMoreBtn">আরও দেখুন</button>
+        </div>
+      </section>
+
+      <!-- TAB 5: PROGRESS (MEASUREMENTS, PRs, GUIDE & BACKUP) -->
+      <section class="tab-view" id="tab-progress" aria-label="প্রগ্রেস ও গাইড">
+        <div class="segmented full-width">
+          <button type="button" class="seg-btn active" data-psub="measure"><i class="fa-solid fa-ruler-vertical"></i> মাপজোখ</button>
+          <button type="button" class="seg-btn" data-psub="pr"><i class="fa-solid fa-trophy"></i> PR</button>
+          <button type="button" class="seg-btn" data-psub="guide"><i class="fa-solid fa-book-open"></i> গাইড ও সেভ</button>
+        </div>
+
+        <div id="subViewMeasure">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">নতুন মাপজোখ যোগ করুন</h2>
+                <p class="card-sub">সপ্তাহে ১ দিন, একই সময়ে খালি পেটে মাপুন</p>
+              </div>
+            </div>
+            <form id="measurementForm" class="form-grid">
+              <div class="form-field">
+                <label for="bmDate">তারিখ</label>
+                <input type="date" id="bmDate" required />
+              </div>
+              <div class="form-field">
+                <label for="bmWeight">ওজন (কেজি)</label>
+                <input type="number" step="0.1" id="bmWeight" placeholder="৭৫.০" required />
+              </div>
+              <div class="form-field">
+                <label for="bmWaist">কোমর (সেমি)</label>
+                <input type="number" step="0.1" id="bmWaist" placeholder="৮৬" />
+              </div>
+              <div class="form-field">
+                <label for="bmChest">বুক (সেমি)</label>
+                <input type="number" step="0.1" id="bmChest" placeholder="৯৯" />
+              </div>
+              <div class="form-field">
+                <label for="bmArms">বাহু (সেমি)</label>
+                <input type="number" step="0.1" id="bmArms" placeholder="৩৫" />
+              </div>
+              <div class="form-field">
+                <label for="bmHips">নিতম্ব (সেমি)</label>
+                <input type="number" step="0.1" id="bmHips" placeholder="৯৬" />
+              </div>
+              <div class="form-field">
+                <label for="bmBodyFat">বডি ফ্যাট %</label>
+                <input type="number" step="0.1" id="bmBodyFat" placeholder="১৮.৫" />
+              </div>
+              <div class="form-field full-span">
+                <label for="bmNotes">নোট</label>
+                <input type="text" id="bmNotes" placeholder="সকালের ওজন, খালি পেটে" />
+              </div>
+              <div class="full-span">
+                <button type="submit" class="btn primary full"><i class="fa-solid fa-floppy-disk"></i> মাপজোখ সেভ করুন</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">ট্রেন্ড চার্ট</h2>
+                <p class="card-sub">সময়ের সাথে আপনার পরিবর্তন</p>
+              </div>
+              <select id="trendMetricSelect" class="input-sm">
+                <option value="weight">ওজন (kg)</option>
+                <option value="waist">কোমর (cm)</option>
+                <option value="chest">বুক (cm)</option>
+                <option value="arms">বাহু (cm)</option>
+                <option value="hips">নিতম্ব (cm)</option>
+                <option value="bodyFat">বডি ফ্যাট %</option>
+              </select>
+            </div>
+            <div id="measurementChartContainer" class="line-chart-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">মাপজোখের তালিকা</h2>
+            </div>
+            <div id="measurementHistoryList" class="log-list"></div>
+          </div>
+        </div>
+
+        <div id="subViewPR" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">পার্সোনাল রেকর্ডস (PR)</h2>
+                <p class="card-sub">ওয়ার্কআউট লগ থেকে প্রতিটি এক্সারসাইজের সেরা ওজন স্বয়ংক্রিয়ভাবে দেখায়</p>
+              </div>
+            </div>
+            <div id="personalRecordsList" class="pr-list"></div>
+          </div>
+        </div>
+
+        <div id="subViewGuide" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">ফেজ প্রগ্রেসন টেবিল (৪টি ফেজ)</h2>
+            </div>
+            <div id="phasesGuideList" class="guide-stack"></div>
+          </div>
+
+          <details class="card accordion">
+            <summary class="accordion-sum"><span><i class="fa-solid fa-gauge-high"></i> RPE স্কেল (কতটা কঠিন লাগা উচিত?)</span></summary>
+            <div class="accordion-body" id="rpeScaleList"></div>
+          </details>
+
+          <details class="card accordion">
+            <summary class="accordion-sum"><span><i class="fa-solid fa-chart-line"></i> প্রগ্রেসনের ৪টি মূল নিয়ম</span></summary>
+            <div class="accordion-body" id="progressionRulesList"></div>
+          </details>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">সেভ, ব্যাকআপ ও রিনেম</h2>
+                <p class="card-sub">সব ওয়ার্কআউট, ডায়েট, সেভ করা ভিডিও ও রিনেম নাম ব্রাউজারে সেভ থাকে।</p>
+              </div>
+            </div>
+            <div class="btn-grid">
+              <button type="button" class="btn secondary" id="exportJsonBtn"><i class="fa-solid fa-download"></i> ব্যাকআপ (.json)</button>
+              <button type="button" class="btn secondary" id="exportCsvBtn"><i class="fa-solid fa-file-csv"></i> এক্সেল CSV</button>
+              <button type="button" class="btn secondary" id="guideExportRenameBtn"><i class="fa-solid fa-pen-to-square"></i> রিনেম স্ক্রিপ্ট (.ps1)</button>
+              <label class="btn secondary file-label">
+                <i class="fa-solid fa-upload"></i> ব্যাকআপ রিস্টোর
+                <input type="file" id="importJsonInput" accept=".json" hidden />
+              </label>
+              <button type="button" class="btn danger-outline full-span" id="resetAllDataBtn"><i class="fa-solid fa-trash"></i> সব ডেটা রিসেট করুন</button>
+            </div>
+            <div class="mobile-app-box">
+              <strong>RelicGym Trainer · by <a href="https://relicsoftware.com" target="_blank" rel="noopener">relicsoftware.com</a></strong>
+              <p>GitHub Pages-এ হোস্ট করলে “ডিভাইস ফোল্ডার” বাটনে ট্যাপ করে ফোনের নিজস্ব ফোল্ডার থেকে সরাসরি সব ভিডিও/GIF প্লে করতে পারবেন, অথবা নিচের ক্লাউড মিডিয়া URL বসাতে পারেন।</p>
+              <div style="display:flex;gap:6px;margin-top:8px">
+                <input type="url" id="cloudMediaBaseInput" class="input-sm" placeholder="ক্লাউড মিডিয়া Base URL (যেমন: https://cdn.example.com/)" />
+                <button type="button" class="mini-btn" id="saveCloudBaseBtn">সেভ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav class="bottom-nav" aria-label="প্রধান নেভিগেশন">
+      <button type="button" class="nav-item active" data-tab="dashboard">
+        <span class="nav-icon"><i class="fa-solid fa-house"></i></span>
+        <span class="nav-label">ড্যাশবোর্ড</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="workout">
+        <span class="nav-icon"><i class="fa-solid fa-dumbbell"></i></span>
+        <span class="nav-label">ওয়ার্কআউট</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="meals">
+        <span class="nav-icon"><i class="fa-solid fa-utensils"></i></span>
+        <span class="nav-label">ডায়েট</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="videos">
+        <span class="nav-icon"><i class="fa-solid fa-film"></i></span>
+        <span class="nav-label">রিলস</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="progress">
+        <span class="nav-icon"><i class="fa-solid fa-chart-simple"></i></span>
+        <span class="nav-label">প্রগ্রেস</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: YOUTUBE SHORTS / FACEBOOK REELS STYLE PLAYER -->
+  <div class="modal-backdrop hidden" id="mediaModal" role="dialog" aria-modal="true">
+    <div class="reel-modal-wrap" id="mediaModalSheet">
+      <div class="reel-top-overlay">
+        <span class="reel-part-pill" id="modalMediaPart">বডি পার্ট</span>
+        <button type="button" class="reel-close-btn" id="closeMediaModalBtn" data-close-modal="mediaModal" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="reel-stage" id="modalMediaStage"></div>
+      <div class="reel-play-indicator hidden" id="reelPlayIndicator"><i class="fa-solid fa-pause"></i></div>
+
+      <div class="reel-action-rail">
+        <button type="button" class="reel-action-btn" id="modalFavBtn" title="সেভ করুন">
+          <span class="rail-icon" id="modalFavIcon"><i class="fa-regular fa-bookmark"></i></span>
+          <span class="rail-text" id="modalFavLabel">সেভ</span>
+        </button>
+        <button type="button" class="reel-action-btn" id="modalMuteBtn" title="সাউন্ড">
+          <span class="rail-icon" id="modalMuteIcon"><i class="fa-solid fa-volume-high"></i></span>
+          <span class="rail-text">সাউন্ড</span>
+        </button>
+        <button type="button" class="reel-action-btn" id="modalSpeedBtn" title="গতি">
+          <span class="rail-icon" id="modalSpeedLabel">1x</span>
+          <span class="rail-text">গতি</span>
+        </button>
+        <button type="button" class="reel-action-btn" id="modalRenameToggleBtn" title="নাম লিখুন">
+          <span class="rail-icon"><i class="fa-solid fa-pen"></i></span>
+          <span class="rail-text">নাম</span>
+        </button>
+        <button type="button" class="reel-action-btn hidden" id="modalChangeMediaBtn" title="বদলান">
+          <span class="rail-icon"><i class="fa-solid fa-rotate"></i></span>
+          <span class="rail-text">বদলান</span>
+        </button>
+        <button type="button" class="reel-action-btn" id="modalPrevMediaBtn" title="আগের">
+          <span class="rail-icon"><i class="fa-solid fa-chevron-up"></i></span>
+        </button>
+        <button type="button" class="reel-action-btn" id="modalNextMediaBtn" title="পরের">
+          <span class="rail-icon"><i class="fa-solid fa-chevron-down"></i></span>
+        </button>
+      </div>
+
+      <div class="reel-bottom-overlay">
+        <div class="reel-timeline-row hidden" id="reelTimelineRow">
+          <span class="reel-time-txt" id="reelTimeCurrent">০:০০</span>
+          <input type="range" id="reelSeekInput" class="reel-seek-slider" min="0" max="100" step="0.1" value="0" aria-label="ভিডিও টাইমলাইন" />
+          <span class="reel-time-txt" id="reelTimeDuration">০:০০</span>
+        </div>
+        <div class="reel-title-row">
+          <div class="reel-title-text">
+            <h3 class="reel-title" id="modalMediaTitle">Exercise Name</h3>
+            <div class="reel-orig-name hidden" id="modalOrigName"></div>
+            <div class="reel-cues hidden" id="modalMediaCues"></div>
+          </div>
+        </div>
+        <form class="reel-rename-bar hidden" id="reelRenameForm">
+          <input type="text" id="reelRenameInput" placeholder="ভিডিওতে শোনা এক্সারসাইজের নাম লিখুন..." autocomplete="off" />
+          <button type="submit" class="reel-save-btn">সেভ</button>
+          <button type="button" class="reel-save-next-btn" id="reelSaveNextBtn">সেভ ও পরের</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: WORKOUT LOG ENTRY MODAL -->
+  <div class="modal-backdrop hidden" id="logModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-head-text">
+          <span class="pill lime" id="logModalTargetBadge">টার্গেট</span>
+          <h3 class="modal-title" id="logModalTitle">সেট লগ করুন</h3>
+        </div>
+        <button type="button" class="icon-btn modal-close-btn" id="closeLogModalBtn" data-close-modal="logModal" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="workoutLogForm" class="form-grid">
+        <input type="hidden" id="wlEditId" />
+        <div class="form-field">
+          <label for="wlDate">তারিখ</label>
+          <input type="date" id="wlDate" required />
+        </div>
+        <div class="form-field">
+          <label for="wlWeek">সপ্তাহ</label>
+          <select id="wlWeek"></select>
+        </div>
+        <div class="form-field">
+          <label for="wlDay">বডি পার্ট</label>
+          <select id="wlDay">
+            <option value="Back">ব্যাক (Back)</option>
+            <option value="Legs">লেগস (Legs)</option>
+            <option value="Chest">চেস্ট (Chest)</option>
+            <option value="Arms">আর্মস (Arms)</option>
+            <option value="Shoulders">শোল্ডার (Shoulders)</option>
+            <option value="Abs">অ্যাবস (Abs)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="wlExercise">এক্সারসাইজ</label>
+          <input type="text" id="wlExercise" list="wlExerciseDatalist" required />
+          <datalist id="wlExerciseDatalist"></datalist>
+        </div>
+        <div class="form-field">
+          <label for="wlWeight">ওজন (কেজি) <small>বডিওয়েট হলে ০</small></label>
+          <input type="number" step="0.5" min="0" id="wlWeight" value="0" required />
+        </div>
+        <div class="form-field">
+          <label for="wlReps">সম্পন্ন রেপস / সেকেন্ড</label>
+          <input type="number" min="0" id="wlReps" placeholder="১২" required />
+        </div>
+        <div class="form-field">
+          <label for="wlRpe">RPE (১–১০)</label>
+          <select id="wlRpe">
+            <option value="6">৬ — মাঝারি</option>
+            <option value="7" selected>৭ — চ্যালেঞ্জিং</option>
+            <option value="8">৮ — কঠিন</option>
+            <option value="9">৯ — প্রায় ম্যাক্স</option>
+            <option value="10">১০ — সর্বোচ্চ effort</option>
+            <option value="5">৫ — সহজ</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="wlCompleted">সম্পন্ন হয়েছে?</label>
+          <select id="wlCompleted">
+            <option value="Y">হ্যাঁ (Y)</option>
+            <option value="N">না (N)</option>
+          </select>
+        </div>
+        <div class="form-field full-span">
+          <label for="wlNotes">নোট</label>
+          <input type="text" id="wlNotes" placeholder="ফর্ম কেমন ছিল, পরবর্তী টার্গেট..." />
+        </div>
+        <div class="full-span modal-btn-row">
+          <button type="submit" class="btn primary full"><i class="fa-solid fa-check"></i> লগ সেভ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: MEDIA PICKER -->
+  <div class="modal-backdrop hidden" id="pickerModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet tall">
+      <div class="modal-head">
+        <div class="modal-head-text">
+          <span class="pill dark" id="pickerModalSub">লাইব্রেরি থেকে বেছে নিন</span>
+          <h3 class="modal-title" id="pickerModalTitle">ভিডিও / GIF পছন্দ করুন</h3>
+        </div>
+        <button type="button" class="icon-btn modal-close-btn" id="closePickerModalBtn" data-close-modal="pickerModal" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="search-box mb-10 picker-fixed-bar">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="search" id="pickerSearchInput" placeholder="এক্সারসাইজ খুঁজুন..." />
+      </div>
+      <div class="chip-scroll mb-10 picker-fixed-bar" id="pickerPartChips"></div>
+      <div class="segmented small mb-10 picker-fixed-bar">
+        <button type="button" class="seg-btn active" data-pick-type="ALL">সব</button>
+        <button type="button" class="seg-btn" data-pick-type="gif">GIF (ছবি)</button>
+        <button type="button" class="seg-btn" data-pick-type="video">রিলস (MP4)</button>
+      </div>
+      <div class="picker-scroll-area">
+        <div class="picker-grid" id="pickerGrid"></div>
+        <div class="load-more-wrap hidden" id="pickerLoadMoreWrap" style="margin-top:10px">
+          <button type="button" class="btn secondary full" id="pickerLoadMoreBtn">আরও দেখুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: CUSTOMIZE WEEKLY SPLIT -->
+  <div class="modal-backdrop hidden" id="splitModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-head-text">
+          <span class="pill lime">কাস্টমাইজেবল</span>
+          <h3 class="modal-title">সাপ্তাহিক বডি-পার্ট রুটিন সেট করুন</h3>
+        </div>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="splitModal" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="splitEditorList" class="guide-stack"></div>
+      <div class="modal-btn-row" style="margin-top:14px">
+        <button type="button" class="btn secondary" id="resetSplitDefaultBtn"><i class="fa-solid fa-rotate-left"></i> ট্রেইনার রুটিন</button>
+        <button type="button" class="btn primary" data-close-modal="splitModal"><i class="fa-solid fa-check"></i> সম্পন্ন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: EDIT EXERCISE -->
+  <div class="modal-backdrop hidden" id="exEditModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-head-text">
+          <span class="pill dark">এক্সারসাইজ কাস্টমাইজ</span>
+          <h3 class="modal-title" id="exEditModalTitle">এক্সারসাইজ এডিট</h3>
+        </div>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="exEditModal" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="exEditForm" class="form-grid">
+        <input type="hidden" id="eePart" />
+        <input type="hidden" id="eeId" />
+        <div class="form-field full-span">
+          <label for="eeName">এক্সারসাইজের নাম</label>
+          <input type="text" id="eeName" required />
+        </div>
+        <div class="form-field">
+          <label for="eeSubGroup">মাসল সাব-গ্রুপ</label>
+          <input type="text" id="eeSubGroup" placeholder="যেমন: কোয়াড, বাইসেপ" />
+        </div>
+        <div class="form-field">
+          <label for="eeSets">সেট সংখ্যা</label>
+          <input type="number" min="1" max="12" id="eeSets" required />
+        </div>
+        <div class="form-field">
+          <label for="eeReps">টার্গেট রেপস</label>
+          <input type="text" id="eeReps" placeholder="10-12" required />
+        </div>
+        <div class="form-field">
+          <label for="eeRest">বিশ্রাম (সেকেন্ড)</label>
+          <input type="number" min="15" max="300" step="15" id="eeRest" required />
+        </div>
+        <div class="form-field full-span">
+          <label for="eeCues">নোট / ফর্ম টিপস</label>
+          <input type="text" id="eeCues" />
+        </div>
+        <div class="full-span modal-btn-row">
+          <button type="button" class="btn danger-outline" id="eeDeleteBtn"><i class="fa-solid fa-trash"></i> বাদ দিন</button>
+          <button type="submit" class="btn primary"><i class="fa-solid fa-check"></i> সেভ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 6: EDIT MEAL MODAL -->
+  <div class="modal-backdrop hidden" id="mealEditModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-head-text">
+          <span class="pill lime">কাস্টমাইজেবল মিল</span>
+          <h3 class="modal-title" id="mealEditModalTitle">মিল এডিট করুন</h3>
+        </div>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="mealEditModal" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="mealEditForm" class="form-grid">
+        <input type="hidden" id="meId" />
+        <div class="form-field">
+          <label for="meTitle">মিলের নাম</label>
+          <input type="text" id="meTitle" required />
+        </div>
+        <div class="form-field">
+          <label for="meTime">সময়</label>
+          <input type="text" id="meTime" placeholder="সকাল ৮:০০" />
+        </div>
+        <div class="form-field full-span">
+          <label>খাবারের আইটেমসমূহ</label>
+          <div id="meItemsList" class="guide-stack"></div>
+          <button type="button" class="mini-btn" id="meAddItemBtn" style="margin-top:8px"><i class="fa-solid fa-plus"></i> খাবার যোগ করুন</button>
+        </div>
+        <div class="full-span modal-btn-row">
+          <button type="button" class="btn danger-outline" id="meDeleteBtn"><i class="fa-solid fa-trash"></i> মিল মুছুন</button>
+          <button type="submit" class="btn primary"><i class="fa-solid fa-check"></i> সেভ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 7: CUSTOM REST TIMER MODAL -->
+  <div class="modal-backdrop hidden" id="timerModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-head-text">
+          <span class="pill dark">বিশ্রাম ও সেট টাইমার</span>
+          <h3 class="modal-title">রেস্ট টাইমার</h3>
+        </div>
+        <button type="button" class="icon-btn modal-close-btn" id="closeTimerModalBtn" data-close-modal="timerModal" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="timer-presets">
+        <button type="button" class="btn secondary preset-time" data-sec="30">৩০ সেঃ</button>
+        <button type="button" class="btn secondary preset-time" data-sec="45">৪৫ সেঃ</button>
+        <button type="button" class="btn secondary preset-time" data-sec="60">৬০ সেঃ</button>
+        <button type="button" class="btn secondary preset-time" data-sec="75">৭৫ সেঃ</button>
+        <button type="button" class="btn secondary preset-time" data-sec="90">৯০ সেঃ</button>
+        <button type="button" class="btn secondary preset-time" data-sec="120">১২০ সেঃ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 8: BANGLADESH & FITNESS FOOD PICKER (ADD TO MEAL / OUT OF ROUTINE) -->
+  <div class="modal-backdrop hidden" id="foodPickerModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet tall">
+      <div class="modal-head">
+        <div class="modal-head-text">
+          <span class="pill lime" id="foodPickerSub">বাংলাদেশি ও ফিটনেস ফুড ডেটাবেস</span>
+          <h3 class="modal-title" id="foodPickerTitle">খাবার যোগ করুন</h3>
+        </div>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="foodPickerModal" aria-label="বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="search-box mb-10">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="search" id="foodSearchInput" placeholder="খাবার খুঁজুন (যেমন: ডিম, ভাত, ইলিশ, খিচুড়ি, রুটি, কলা...)" />
+      </div>
+      <div class="chip-scroll mb-10" id="foodCatChips"></div>
+      <div class="guide-stack" id="foodPickerList" style="overflow-y:auto;flex:1;padding-bottom:10px"></div>
+      <details class="accordion" style="border-top:1px solid var(--border);padding-top:8px;margin-top:6px">
+        <summary class="accordion-sum" style="padding:8px 4px;font-size:13px">
+          <span><i class="fa-solid fa-plus"></i> তালিকায় নেই? নিজে খাবার ও ক্যালোরি লিখুন</span>
+        </summary>
+        <form id="customFoodForm" class="form-grid" style="padding-top:8px">
+          <div class="form-field full-span">
+            <input type="text" id="cfName" placeholder="খাবারের নাম (যেমন: গরুর ভুনা)" required />
+          </div>
+          <div class="form-field">
+            <input type="number" step="0.5" min="0.5" id="cfQty" placeholder="পরিমাণ (যেমন: 1 বা 100)" value="1" required />
+          </div>
+          <div class="form-field">
+            <select id="cfUnit">
+              <option value="pc">pc (টি)</option>
+              <option value="g">g (গ্রাম)</option>
+              <option value="ml">ml (মিলি)</option>
+              <option value="cup">cup (কাপ)</option>
+              <option value="tbsp">tbsp (চামচ)</option>
+              <option value="slice">slice (স্লাইস)</option>
+              <option value="scoop">scoop (স্কুপ)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <input type="number" step="1" min="0" id="cfKcal" placeholder="ক্যালোরি (kcal)" required />
+          </div>
+          <div class="form-field">
+            <input type="number" step="0.5" min="0" id="cfProtein" placeholder="প্রোটিন (g)" required />
+          </div>
+          <div class="form-field">
+            <input type="number" step="0.5" min="0" id="cfCarbs" placeholder="কার্বস (g)" value="0" />
+          </div>
+          <div class="form-field">
+            <input type="number" step="0.5" min="0" id="cfFat" placeholder="ফ্যাট (g)" value="0" />
+          </div>
+          <div class="full-span">
+            <button type="submit" class="btn primary full"><i class="fa-solid fa-plus"></i> মিলে যোগ করুন</button>
+          </div>
+        </form>
+      </details>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- Scripts -->
+  <script src="data/program-data.js"></script>
+  <script src="data/media-manifest.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
